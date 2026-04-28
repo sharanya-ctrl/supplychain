@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Auth</title>
+</head>
+<body>
+
+<h2>Signup</h2>
+<input type="email" id="signupEmail" placeholder="Email">
+<input type="password" id="signupPassword" placeholder="Password">
+  <select id="role">
+  <option value="user">User</option>
+  <option value="admin">Admin</option>
+</select>
+<button onclick="signup()">Sign Up</button>
+
+
+<h2>Login</h2>
+<input type="email" id="loginEmail" placeholder="Email">
+<input type="password" id="loginPassword" placeholder="Password">
+<button onclick="login()">Login</button>
+<button onclick="forgotPassword()">Forgot Password</button>
+<script type="module">
+  import { auth, db } from "./firebase.js";
+
+  import {
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  import {
+    doc,
+    setDoc
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  // SIGNUP
+  window.signup = async function () {
+    const email = document.getElementById("signupEmail").value;
+    const password = document.getElementById("signupPassword").value;
+    const role = document.getElementById("role").value;
+  
+
+    try {
+      const userCred = await createUserWithEmailAndPassword(auth, email, password);
+
+      // Save user in Firestore
+      await setDoc(doc(db, "users", userCred.user.uid), {
+  email: email,
+  role: role
+});
+
+      alert("Signup successful ✅");
+
+    } catch (error) {
+      alert(error.message);
+    }
+  };
+import { sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+window.forgotPassword = async function () {
+  const email = document.getElementById("loginEmail").value;
+
+  if (!email) {
+    alert("Enter email first");
+    return;
+  }
+
+  try {
+    await sendPasswordResetEmail(auth, email);
+    alert("Password reset email sent ✅");
+  } catch (error) {
+    alert(error.message);
+  }
+};
+  // LOGIN
+  window.login = async function () {
+    const email = document.getElementById("loginEmail").value;
+    const password = document.getElementById("loginPassword").value;
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+
+      alert("Login successful ✅");
+
+      // redirect
+      window.location.href = "index.html";
+
+    } catch (error) {
+      alert(error.message);
+    }
+  };
+</script>
+
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Supply Chain</title>
+</head>
+
+<body>
+
+<h1>Orders</h1>
+
+<h3 id="userInfo"></h3>
+
+<div id="adminPanel">
+  <h2>Admin Controls</h2>
+  <button>Add Order</button>
+</div>
+
+<button onclick="getOrders()">Load Orders</button>
+<button onclick="logout()">Logout</button>
+
+<script type="module">
+
+  import { auth, db } from "./firebase.js";
+
+  import {
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  import {
+    collection,
+    getDocs,
+    doc,
+    getDoc
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  // 🔐 AUTH CHECK + ROLE SYSTEM
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      window.location.href = "auth.html";
+    } else {
+      document.getElementById("userInfo").innerText =
+        "Welcome " + user.email;
+
+      // 🔥 get role from Firestore
+      const docRef = doc(db, "users", user.uid);
+      const docSnap = await getDoc(docRef);
+
+      const role = docSnap.data().role;
+
+      // 👇 hide admin panel if not admin
+      if (role !== "admin") {
+        document.getElementById("adminPanel").style.display = "none";
+      }
+    }
+  });
+
+  // 🚪 LOGOUT
+  window.logout = async function () {
+    await signOut(auth);
+    window.location.href = "auth.html";
+  };
+
+  // 📦 GET ORDERS
+  window.getOrders = async function () {
+    const querySnapshot = await getDocs(collection(db, "orders"));
+
+    querySnapshot.forEach((doc) => {
+      console.log(doc.data());
+    });
+  };
+
+</script>
+
+</body>
+</html>
